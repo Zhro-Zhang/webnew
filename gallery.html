@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>旅游目的地平台 - 风景图库</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#F565A9',
+            secondary: '#7B2CBF',
+            neutral: '#F5F5F5',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .search-input {
+        @apply py-3 px-4 rounded-l-full focus:outline-none focus:ring-2 focus:ring-primary/50;
+      }
+      .search-btn {
+        @apply bg-secondary text-white py-3 px-6 rounded-r-full hover:bg-purple-800 transition-colors;
+      }
+      .nav-link {
+        @apply text-gray-700 hover:text-primary font-medium transition-colors pb-2;
+      }
+      .nav-link-active {
+        @apply text-primary border-b-2 border-primary pb-2;
+      }
+      .card {
+        @apply bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow overflow-hidden cursor-pointer relative;
+      }
+      .section-title {
+        @apply text-2xl font-bold mb-6 pb-2 border-b border-gray-200;
+      }
+      /* 模态框背景：全屏覆盖 */
+      .modal-backdrop {
+        @apply fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300;
+      }
+      .modal-backdrop.active {
+        @apply opacity-100 pointer-events-auto;
+      }
+      /* 模态框内容：限制最大宽高，适配不同屏幕 */
+      .modal-content {
+        @apply relative max-w-[90vw] max-h-[90vh] w-full bg-white rounded-lg overflow-hidden transform scale-95 transition-transform duration-300;
+      }
+      .modal-backdrop.active .modal-content {
+        @apply scale-100;
+      }
+      /* 图片基础样式 */
+      .img-zoom-base {
+        @apply transition-transform duration-500 ease-in-out w-full h-48 object-cover;
+      }
+      /* 悬停背景和文字 */
+      .img-overlay {
+        @apply absolute inset-0 bg-black/50 opacity-0 transition-opacity duration-300 flex items-center justify-center z-10;
+      }
+      .img-location {
+        @apply text-white text-lg font-medium opacity-0 transition-opacity duration-300;
+      }
+      /* 模态框内图片容器：确保图片自适应 */
+      .modal-img-container {
+        @apply w-full h-[calc(90vh-80px)] flex items-center justify-center bg-gray-100;
+      }
+      /* 模态框内图片：自适应容器，不拉伸变形 */
+      .modal-img {
+        @apply max-w-full max-h-full object-contain transition-transform duration-500 ease-in-out;
+      }
+    }
+  </style>
+</head>
+<body class="bg-neutral font-sans">
+  <!-- 搜索栏区域 -->
+  <header class="bg-gradient-to-r from-primary to-secondary text-white">
+    <div class="container mx-auto px-4 py-6">
+      <div class="flex justify-center">
+        <input type="text" placeholder="搜索目的地/景点/攻略" class="search-input w-1/2 max-w-2xl">
+        <button class="search-btn">
+          <i class="fa fa-search mr-1"></i>搜索
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 导航栏区域 -->
+  <nav class="bg-white border-b border-gray-200 sticky top-0 z-10">
+    <div class="container mx-auto px-4 py-4">
+      <div class="flex justify-center space-x-8 overflow-x-auto">
+        <a href="index.html" class="nav-link text-lg whitespace-nowrap">目的地大全</a>
+        <a href="strategy.html" class="nav-link text-lg whitespace-nowrap">旅游攻略</a>
+        <a href="food.html" class="nav-link text-lg whitespace-nowrap">特色美食</a>
+        <a href="gallery.html" class="nav-link nav-link-active text-lg whitespace-nowrap">风景图库</a>
+        <a href="community.html" class="nav-link text-lg whitespace-nowrap">旅行社区</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 主体内容区域 -->
+  <main class="container mx-auto px-4 py-6">
+    <section id="gallery">
+      <h2 class="section-title">风景图库</h2>
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        <!-- 图片1 -->
+        <div class="card" data-img="https://picsum.photos/id/300/1200/800" data-location="内蒙古呼伦贝尔草原" data-time="2023年9月15日">
+          <img src="https://picsum.photos/id/300/600/400" alt="喀纳斯湖秋色" class="img-zoom-base">
+          <div class="img-overlay">
+            <div class="img-location">内蒙古呼伦贝尔草原</div>
+          </div>
+        </div>
+        <!-- 图片2 -->
+        <div class="card" data-img="https://picsum.photos/id/301/1200/800" data-location="南京明孝陵" data-time="2023年10月5日">
+          <img src="https://picsum.photos/id/301/600/400" alt="洱海日出" class="img-zoom-base">
+          <div class="img-overlay">
+            <div class="img-location">南京明孝陵</div>
+          </div>
+        </div>
+        <!-- 图片3 -->
+        <div class="card" data-img="https://picsum.photos/id/302/1200/800" data-location="浙江杭州湾" data-time="2023年8月20日">
+          <img src="https://picsum.photos/id/302/600/400" alt="纳木错圣湖" class="img-zoom-base">
+          <div class="img-overlay">
+            <div class="img-location">浙江杭州湾</div>
+          </div>
+        </div>
+        <!-- 图片4 -->
+        <div class="card" data-img="https://picsum.photos/id/303/1200/800" data-location="四川稻城亚丁" data-time="2023年10月1日">
+          <img src="https://picsum.photos/id/303/600/400" alt="稻城亚丁雪山" class="img-zoom-base">
+          <div class="img-overlay">
+            <div class="img-location">四川稻城亚丁</div>
+          </div>
+        </div>
+        <!-- 图片5 -->
+        <div class="card" data-img="https://picsum.photos/id/304/1200/800" data-location="南京" data-time="2023年7月12日">
+          <img src="https://picsum.photos/id/304/600/400" alt="茶卡盐湖天空之镜" class="img-zoom-base">
+          <div class="img-overlay">
+            <div class="img-location">南京</div>
+          </div>
+        </div>
+        <!-- 图片6 -->
+        <div class="card" data-img="https://picsum.photos/id/305/1200/800" data-location="安徽民宿" data-time="2023年11月8日">
+          <img src="https://picsum.photos/id/305/600/400" alt="黄山云海" class="img-zoom-base">
+          <div class="img-overlay">
+            <div class="img-location">安徽民宿</div>
+          </div>
+        </div>
+        <!-- 图片7 -->
+        <div class="card" data-img="https://picsum.photos/id/306/1200/800" data-location="北京圆明园长春园" data-time="2023年6月18日">
+          <img src="https://picsum.photos/id/306/600/400" alt="西湖断桥残雪" class="img-zoom-base">
+          <div class="img-overlay">
+            <div class="img-location">北京圆明园长春园</div>
+          </div>
+        </div>
+        <!-- 图片8 -->
+        <div class="card" data-img="https://picsum.photos/id/307/1200/800" data-location="西藏民宿" data-time="2023年5月25日">
+          <img src="https://picsum.photos/id/307/600/400" alt="鸣沙山月牙泉" class="img-zoom-base">
+          <div class="img-overlay">
+            <div class="img-location">西藏民宿</div>
+          </div>
+        </div>
+        <!-- 图片9 -->
+        <div class="card" data-img="https://picsum.photos/id/308/1200/800" data-location="福建厦门鼓浪屿" data-time="2023年4月3日">
+          <img src="https://picsum.photos/id/308/600/400" alt="鼓浪屿海滨" class="img-zoom-base">
+          <div class="img-overlay">
+            <div class="img-location">福建厦门鼓浪屿</div>
+          </div>
+        </div>
+        <!-- 图片10 -->
+        <div class="card" data-img="https://picsum.photos/id/309/1200/800" data-location="浙江杭州西溪湿地春林" data-time="2023年10月22日">
+          <img src="https://picsum.photos/id/309/600/400" alt="张家界天门山" class="img-zoom-base">
+          <div class="img-overlay">
+            <div class="img-location">浙江杭州西溪湿地春林</div>
+          </div>
+        </div>
+        <!-- 图片11 -->
+        <div class="card" data-img="https://picsum.photos/id/310/1200/800" data-location="海南三亚亚龙湾" data-time="2023年2月14日">
+          <img src="https://picsum.photos/id/310/600/400" alt="亚龙湾海滩" class="img-zoom-base">
+          <div class="img-overlay">
+            <div class="img-location">海南三亚亚龙湾</div>
+          </div>
+        </div>
+        <!-- 图片12 -->
+        <div class="card" data-img="https://picsum.photos/id/311/1200/800" data-location="云南大理" data-time="2023年3月10日">
+          <img src="https://picsum.photos/id/311/600/400" alt="兵马俑博物馆" class="img-zoom-base">
+          <div class="img-overlay">
+            <div class="img-location">云南大理</div>
+          </div>
+        </div>
+      </div>
+      <div class="mt-8 text-center">
+        <button class="bg-primary text-white py-2 px-6 rounded-full hover:bg-pink-600 transition-colors">加载更多图片</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 大图预览模态框 -->
+  <div class="modal-backdrop" id="imageModal">
+    <div class="modal-content">
+      <!-- 关闭按钮 -->
+      <button class="absolute top-4 right-4 bg-black/50 text-white rounded-full w-8 h-8 flex items-center justify-center hover:bg-black/70 transition-colors z-20" id="closeModal">
+        <i class="fa fa-times"></i>
+      </button>
+      
+      <!-- 图片容器：新增类名控制尺寸 -->
+      <div class="modal-img-container">
+        <img 
+          id="modalImage" 
+          src="" 
+          alt="大图预览" 
+          class="modal-img"
+        >
+      </div>
+      
+      <!-- 图片信息卡片：固定在底部 -->
+      <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent text-white p-4">
+        <div class="flex justify-between items-center">
+          <div>
+            <h3 id="imageLocation" class="text-xl font-bold mb-1"></h3>
+            <p id="imageTime" class="text-gray-200 text-sm"></p>
+          </div>
+          <div class="flex space-x-4">
+            <button class="hover:text-primary transition-colors" title="收藏">
+              <i class="fa fa-heart-o text-xl"></i>
+            </button>
+            <button class="hover:text-primary transition-colors" title="下载">
+              <i class="fa fa-download text-xl"></i>
+            </button>
+            <button class="hover:text-primary transition-colors" title="分享">
+              <i class="fa fa-share-alt text-xl"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 页脚 -->
+  <footer class="bg-gray-800 text-white py-8 mt-12">
+    <div class="container mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div>
+          <h3 class="text-lg font-bold mb-4">关于我们</h3>
+          <ul class="space-y-2 text-gray-300">
+            <li><a href="#" class="hover:text-white">公司介绍</a></li>
+            <li><a href="#" class="hover:text-white">团队介绍</a></li>
+            <li><a href="#" class="hover:text-white">联系方式</a></li>
+            <li><a href="#" class="hover:text-white">招聘信息</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold mb-4">旅行服务</h3>
+          <ul class="space-y-2 text-gray-300">
+            <li><a href="#" class="hover:text-white">酒店预订</a></li>
+            <li><a href="#" class="hover:text-white">机票预订</a></li>
+            <li><a href="#" class="hover:text-white">景点门票</a></li>
+            <li><a href="#" class="hover:text-white">旅行保险</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold mb-4">帮助中心</h3>
+          <ul class="space-y-2 text-gray-300">
+            <li><a href="#" class="hover:text-white">常见问题</a></li>
+            <li><a href="#" class="hover:text-white">用户协议</a></li>
+            <li><a href="#" class="hover:text-white">隐私政策</a></li>
+            <li><a href="#" class="hover:text-white">意见反馈</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold mb-4">关注我们</h3>
+          <div class="flex space-x-4 mb-4">
+            <a href="#" class="text-gray-300 hover:text-white"><i class="fa fa-weibo text-xl"></i></a>
+            <a href="#" class="text-gray-300 hover:text-white"><i class="fa fa-wechat text-xl"></i></a>
+            <a href="#" class="text-gray-300 hover:text-white"><i class="fa fa-qq text-xl"></i></a>
+          </div>
+          <p class="text-gray-300 text-sm">订阅我们的新闻通讯</p>
+          <div class="mt-2 flex">
+            <input type="email" placeholder="输入邮箱" class="py-2 px-3 rounded-l text-gray-800 w-full">
+            <button class="bg-primary text-white py-2 px-4 rounded-r">订阅</button>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-gray-700 mt-8 pt-6 text-center text-gray-400 text-sm">
+        <p>© 2023 旅游目的地平台 版权所有</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JavaScript 功能实现 -->
+  <script>
+    // 获取DOM元素
+    const modal = document.getElementById('imageModal');
+    const modalImage = document.getElementById('modalImage');
+    const imageLocation = document.getElementById('imageLocation');
+    const imageTime = document.getElementById('imageTime');
+    const closeModal = document.getElementById('closeModal');
+    const imageCards = document.querySelectorAll('.card');
+
+    // 为每张图片卡片添加点击事件（打开模态框）
+    imageCards.forEach(card => {
+      card.addEventListener('click', () => {
+        const imgSrc = card.getAttribute('data-img');
+        const location = card.getAttribute('data-location');
+        const time = card.getAttribute('data-time');
+        
+        modalImage.src = imgSrc;
+        modalImage.alt = `${location}风景`;
+        imageLocation.textContent = location;
+        imageTime.innerHTML = `<i class="fa fa-calendar-o mr-2"></i>${time}`;
+        
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      });
+    });
+
+    // 关闭模态框函数
+    function hideModal() {
+      modal.classList.remove('active');
+      document.body.style.overflow = '';
+      // 模态框图片恢复原尺寸
+      modalImage.style.transform = 'scale(1)';
+    }
+
+    // 关闭按钮、背景点击、ESC键关闭模态框
+    closeModal.addEventListener('click', hideModal);
+    modal.addEventListener('click', (e) => e.target === modal && hideModal());
+    document.addEventListener('keydown', (e) => e.key === 'Escape' && modal.classList.contains('active') && hideModal());
+
+    // jQuery 统一处理 图片放大 + 背景 + 文字 悬停效果
+    $(document).ready(function() {
+      // 卡片内图片悬停
+      $('.card').hover(
+        function() {
+          $(this).find('.img-zoom-base').css('transform', 'scale(1.5)');
+          $(this).find('.img-overlay').css('opacity', '1');
+          $(this).find('.img-location').css('opacity', '1');
+        },
+        function() {
+          $(this).find('.img-zoom-base').css('transform', 'scale(1)');
+          $(this).find('.img-overlay').css('opacity', '0');
+          $(this).find('.img-location').css('opacity', '0');
+        }
+      );
+
+      // 模态框内图片悬停放大
+      $('#modalImage').hover(
+        function() {
+          $(this).css('transform', 'scale(1.2)'); // 适度放大，避免超出容器
+        },
+        function() {
+          $(this).css('transform', 'scale(1)');
+        }
+      );
+    });
+  </script>
+</body>
+</html>

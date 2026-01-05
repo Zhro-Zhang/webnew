@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>旅游目的地平台 - 旅行社区</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#F565A9',
+            secondary: '#7B2CBF',
+            neutral: '#F5F5F5',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .search-input {
+        @apply py-3 px-4 rounded-l-full focus:outline-none focus:ring-2 focus:ring-primary/50;
+      }
+      .search-btn {
+        @apply bg-secondary text-white py-3 px-6 rounded-r-full hover:bg-purple-800 transition-colors;
+      }
+      .nav-link {
+        @apply text-gray-700 hover:text-primary font-medium transition-colors pb-2;
+      }
+      .nav-link-active {
+        @apply text-primary border-b-2 border-primary pb-2;
+      }
+      .card {
+        @apply bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow overflow-hidden;
+      }
+      .section-title {
+        @apply text-2xl font-bold mb-6 pb-2 border-b border-gray-200;
+      }
+    }
+  </style>
+</head>
+<body class="bg-neutral font-sans">
+  <!-- 搜索栏区域 -->
+  <header class="bg-gradient-to-r from-primary to-secondary text-white">
+    <div class="container mx-auto px-4 py-6">
+      <div class="flex justify-center">
+        <input type="text" placeholder="搜索目的地/景点/攻略" class="search-input w-1/2 max-w-2xl">
+        <button class="search-btn">
+          <i class="fa fa-search mr-1"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 导航栏区域 -->
+  <nav class="bg-white border-b border-gray-200 sticky top-0 z-10">
+    <div class="container mx-auto px-4 py-4">
+      <div class="flex justify-center space-x-8 overflow-x-auto">
+        <a href="index.html" class="nav-link text-lg whitespace-nowrap">目的地大全</a>
+        <a href="strategy.html" class="nav-link text-lg whitespace-nowrap">旅游攻略</a>
+        <a href="food.html" class="nav-link text-lg whitespace-nowrap">特色美食</a>
+        <a href="gallery.html" class="nav-link text-lg whitespace-nowrap">风景图库</a>
+        <a href="community.html" class="nav-link nav-link-active text-lg whitespace-nowrap">旅行社区</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 主体内容区域 -->
+  <main class="container mx-auto px-4 py-6">
+    <!-- 旅行社区板块 -->
+    <section id="community">
+      <h2 class="section-title">旅行社区</h2>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- 左侧用户信息 -->
+        <div class="lg:col-span-1">
+          <div class="card p-4">
+            <div class="flex flex-col items-center">
+              <img src="https://picsum.photos/id/400/100/100" alt="用户头像" class="w-20 h-20 rounded-full mb-3">
+              <h3 class="text-lg font-bold">旅行者小明</h3>
+              <p class="text-gray-600 text-sm mb-4">去过15个城市，发布28篇游记</p>
+              <div class="flex space-x-4 mb-4">
+                <div class="text-center">
+                  <div class="font-bold">128</div>
+                  <div class="text-gray-500 text-sm">关注</div>
+                </div>
+                <div class="text-center">
+                  <div class="font-bold">356</div>
+                  <div class="text-gray-500 text-sm">粉丝</div>
+                </div>
+                <div class="text-center">
+                  <div class="font-bold">42</div>
+                  <div class="text-gray-500 text-sm">游记</div>
+                </div>
+              </div>
+              <button class="bg-primary text-white py-2 px-6 rounded-full w-full hover:bg-pink-600 transition-colors">关注</button>
+            </div>
+          </div>
+          
+          <div class="card p-4 mt-6">
+            <h3 class="font-bold mb-4">热门话题</h3>
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-sm">#成都美食探店</span>
+                <span class="text-xs text-gray-500">1.2k讨论</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-sm">#川西自驾游</span>
+                <span class="text-xs text-gray-500">856讨论</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-sm">#九寨沟摄影</span>
+                <span class="text-xs text-gray-500">723讨论</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-sm">#峨眉山日出</span>
+                <span class="text-xs text-gray-500">512讨论</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 右侧社区动态 -->
+        <div class="lg:col-span-2">
+          <div class="card p-4 mb-4">
+            <div class="flex items-center mb-4">
+              <img src="https://picsum.photos/id/401/50/50" alt="用户头像" class="w-10 h-10 rounded-full mr-3">
+              <div>
+                <h4 class="font-bold">旅行达人小王</h4>
+                <p class="text-gray-500 text-sm">刚刚发布了新游记</p>
+              </div>
+            </div>
+            <p class="text-gray-700 mb-3">刚刚完成了川西环线自驾游，沿途风景美不胜收！强烈推荐给喜欢自驾的朋友们。</p>
+            <div class="flex space-x-2 mb-3">
+              <img src="https://picsum.photos/id/402/100/100" alt="游记图片" class="w-24 h-24 object-cover rounded">
+              <img src="https://picsum.photos/id/403/100/100" alt="游记图片" class="w-24 h-24 object-cover rounded">
+              <img src="https://picsum.photos/id/404/100/100" alt="游记图片" class="w-24 h-24 object-cover rounded">
+            </div>
+            <div class="flex justify-between text-gray-500 text-sm">
+              <div class="flex space-x-4">
+                <span><i class="fa fa-heart mr-1"></i> 128</span>
+                <span><i class="fa fa-comment mr-1"></i> 36</span>
+                <span><i class="fa fa-share mr-1"></i> 12</span>
+              </div>
+              <span>2小时前</span>
+            </div>
+          </div>
+          
+          <div class="card p-4 mb-4">
+            <div class="flex items-center mb-4">
+              <img src="https://picsum.photos/id/405/50/50" alt="用户头像" class="w-10 h-10 rounded-full mr-3">
+              <div>
+                <h4 class="font-bold">美食探索者小李</h4>
+                <p class="text-gray-500 text-sm">分享了美食体验</p>
+              </div>
+            </div>
+            <p class="text-gray-700 mb-3">今天在宽窄巷子发现了一家超棒的川菜馆，夫妻肺片和麻婆豆腐简直绝了！强烈推荐！</p>
+            <div class="flex space-x-2 mb-3">
+              <img src="https://picsum.photos/id/406/100/100" alt="美食图片" class="w-24 h-24 object-cover rounded">
+            </div>
+            <div class="flex justify-between text-gray-500 text-sm">
+              <div class="flex space-x-4">
+                <span><i class="fa fa-heart mr-1"></i> 89</span>
+                <span><i class="fa fa-comment mr-1"></i> 24</span>
+                <span><i class="fa fa-share mr-1"></i> 5</span>
+              </div>
+              <span>5小时前</span>
+            </div>
+          </div>
+          
+          <div class="card p-4">
+            <div class="flex items-center mb-4">
+              <img src="https://picsum.photos/id/407/50/50" alt="用户头像" class="w-10 h-10 rounded-full mr-3">
+              <div>
+                <h4 class="font-bold">摄影爱好者小张</h4>
+                <p class="text-gray-500 text-sm">分享了摄影作品</p>
+              </div>
+            </div>
+            <p class="text-gray-700 mb-3">九寨沟的秋天真的太美了，随手一拍都是大片。分享几张这次旅行的作品，希望能给大家带来灵感。</p>
+            <div class="flex space-x-2 mb-3">
+              <img src="https://picsum.photos/id/408/100/100" alt="摄影图片" class="w-24 h-24 object-cover rounded">
+              <img src="https://picsum.photos/id/409/100/100" alt="摄影图片" class="w-24 h-24 object-cover rounded">
+            </div>
+            <div class="flex justify-between text-gray-500 text-sm">
+              <div class="flex space-x-4">
+                <span><i class="fa fa-heart mr-1"></i> 156</span>
+                <span><i class="fa fa-comment mr-1"></i> 42</span>
+                <span><i class="fa fa-share mr-1"></i> 8</span>
+              </div>
+              <span>1天前</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="bg-gray-800 text-white py-8 mt-12">
+    <div class="container mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div>
+          <h3 class="text-lg font-bold mb-4">关于我们</h3>
+          <ul class="space-y-2 text-gray-300">
+            <li><a href="#" class="hover:text-white">公司介绍</a></li>
+            <li><a href="#" class="hover:text-white">团队介绍</a></li>
+            <li><a href="#" class="hover:text-white">联系方式</a></li>
+            <li><a href="#" class="hover:text-white">招聘信息</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold mb-4">旅行服务</h3>
+          <ul class="space-y-2 text-gray-300">
+            <li><a href="#" class="hover:text-white">酒店预订</a></li>
+            <li><a href="#" class="hover:text-white">机票预订</a></li>
+            <li><a href="#" class="hover:text-white">景点门票</a></li>
+            <li><a href="#" class="hover:text-white">旅行保险</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold mb-4">帮助中心</h3>
+          <ul class="space-y-2 text-gray-300">
+            <li><a href="#" class="hover:text-white">常见问题</a></li>
+            <li><a href="#" class="hover:text-white">用户协议</a></li>
+            <li><a href="#" class="hover:text-white">隐私政策</a></li>
+            <li><a href="#" class="hover:text-white">意见反馈</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold mb-4">关注我们</h3>
+          <div class="flex space-x-4 mb-4">
+            <a href="#" class="text-gray-300 hover:text-white"><i class="fa fa-weibo text-xl"></i></a>
+            <a href="#" class="text-gray-300 hover:text-white"><i class="fa fa-wechat text-xl"></i></a>
+            <a href="#" class="text-gray-300 hover:text-white"><i class="fa fa-qq text-xl"></i></a>
+          </div>
+          <p class="text-gray-300 text-sm">订阅我们的新闻通讯</p>
+          <div class="mt-2 flex">
+            <input type="email" placeholder="输入邮箱" class="py-2 px-3 rounded-l text-gray-800 w-full">
+            <button class="bg-primary text-white py-2 px-4 rounded-r">订阅</button>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-gray-700 mt-8 pt-6 text-center text-gray-400 text-sm">
+        <p>© 2023 旅游目的地平台 版权所有</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

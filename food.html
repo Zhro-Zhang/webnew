@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>旅游目的地平台 - 特色美食</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <!-- 引入jQuery库 -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#F565A9',
+            secondary: '#7B2CBF',
+            neutral: '#F5F5F5',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .search-input {
+        @apply py-3 px-4 rounded-l-full focus:outline-none focus:ring-2 focus:ring-primary/50;
+      }
+      .search-btn {
+        @apply bg-secondary text-white py-3 px-6 rounded-r-full hover:bg-purple-800 transition-colors;
+      }
+      .nav-link {
+        @apply text-gray-700 hover:text-primary font-medium transition-colors pb-2;
+      }
+      .nav-link-active {
+        @apply text-primary border-b-2 border-primary pb-2;
+      }
+      .card {
+        @apply bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow overflow-hidden;
+      }
+      .section-title {
+        @apply text-2xl font-bold mb-6 pb-2 border-b border-gray-200;
+      }
+      .img-preview {
+        @apply fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300;
+      }
+      .img-preview.active {
+        @apply opacity-100 pointer-events-auto;
+      }
+      .preview-img {
+        @apply max-w-full max-h-[90vh] object-contain rounded-lg transform scale-95 transition-transform duration-300;
+      }
+      .img-preview.active .preview-img {
+        @apply scale-100;
+      }
+      .close-btn {
+        @apply absolute top-6 right-6 text-white text-3xl hover:text-primary transition-colors cursor-pointer z-10;
+      }
+      /* 修改img-zoomable类：添加缩放和过渡 */
+      .img-zoomable {
+        @apply cursor-zoom-in hover:opacity-90 transition-all duration-500 transform scale-100;
+      }
+      /* 调整缩放比例，避免溢出过多 */
+      .img-zoomable:hover {
+        transform: scale(1.05);
+      }
+      /* 图片容器：调整间距让图片和文字更贴近 */
+      .img-container {
+        @apply w-full h-48 overflow-hidden relative; /* 调整高度为h-48，视觉更协调 */
+      }
+      /* 图片悬浮层样式 */
+      .img-overlay {
+        @apply absolute inset-0 bg-black/70 flex items-center justify-center text-white text-lg font-medium opacity-0 transition-opacity duration-300 pointer-events-none;
+      }
+      /* 调整卡片文字区域内边距，缩短和图片的距离 */
+      .card-content {
+        @apply p-3; /* 从p-4改为p-3，减少内边距 */
+      }
+    }
+  </style>
+</head>
+<body class="bg-neutral font-sans">
+  <!-- 搜索栏区域 -->
+  <header class="bg-gradient-to-r from-primary to-secondary text-white">
+    <div class="container mx-auto px-4 py-6">
+      <div class="flex justify-center">
+        <input type="text" placeholder="搜索目的地/景点/攻略" class="search-input w-1/2 max-w-2xl">
+        <button class="search-btn">
+          <i class="fa fa-search mr-1"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 导航栏区域 -->
+  <nav class="bg-white border-b border-gray-200 sticky top-0 z-10">
+    <div class="container mx-auto px-4 py-4">
+      <div class="flex justify-center space-x-8 overflow-x-auto">
+        <a href="index.html" class="nav-link text-lg whitespace-nowrap">目的地大全</a>
+        <a href="strategy.html" class="nav-link text-lg whitespace-nowrap">旅游攻略</a>
+        <a href="food.html" class="nav-link nav-link-active text-lg whitespace-nowrap">特色美食</a>
+        <a href="gallery.html" class="nav-link text-lg whitespace-nowrap">风景图库</a>
+        <a href="community.html" class="nav-link text-lg whitespace-nowrap">旅行社区</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 图片预览模态框 -->
+  <div id="imagePreview" class="img-preview" onclick="closePreview()">
+    <span class="close-btn" onclick="closePreview(event)"><i class="fa fa-times"></i></span>
+    <img id="previewImage" src="" alt="大图预览" class="preview-img">
+  </div>
+
+  <!-- 主体内容区域 -->
+  <main class="container mx-auto px-4 py-6">
+    <!-- 特色美食板块 -->
+    <section id="food">
+      <h2 class="section-title">特色美食</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- 麻辣火锅 -->
+        <div class="card">
+          <div class="img-container">
+            <img src="images/food/1.jpg" alt="麻辣火锅" class="w-full h-full object-cover img-zoomable" onclick="openPreview('images/food/1.jpg', '麻辣火锅')">
+            <div class="img-overlay" data-location="四川·成都">四川·成都</div>
+          </div>
+          <div class="card-content">
+            <h3 class="text-lg font-bold mb-1">麻辣火锅</h3>
+            <p class="text-gray-600 text-sm mb-2">四川代表性美食，麻辣鲜香</p>
+            <div class="flex justify-between items-center">
+              <span class="text-yellow-500">★★★★☆</span>
+              <span class="text-gray-500 text-sm">4.5</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 担担面 -->
+        <div class="card">
+          <div class="img-container">
+            <img src="images/food/2.jpg" alt="担担面" class="w-full h-full object-cover img-zoomable" onclick="openPreview('images/food/2.jpg', '担担面')">
+            <div class="img-overlay" data-location="四川·成都">四川·成都</div>
+          </div>
+          <div class="card-content">
+            <h3 class="text-lg font-bold mb-1">担担面</h3>
+            <p class="text-gray-600 text-sm mb-2">传统四川小吃，香辣可口</p>
+            <div class="flex justify-between items-center">
+              <span class="text-yellow-500">★★★★★</span>
+              <span class="text-gray-500 text-sm">4.8</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 夫妻肺片 -->
+        <div class="card">
+          <div class="img-container">
+            <img src="images/food/3.jpg" alt="夫妻肺片" class="w-full h-full object-cover img-zoomable" onclick="openPreview('images/food/3.jpg, '夫妻肺片')">
+            <div class="img-overlay" data-location="四川·成都">四川·成都</div>
+          </div>
+          <div class="card-content">
+            <h3 class="text-lg font-bold mb-1">夫妻肺片</h3>
+            <p class="text-gray-600 text-sm mb-2">经典川菜，麻辣鲜香</p>
+            <div class="flex justify-between items-center">
+              <span class="text-yellow-500">★★★★☆</span>
+              <span class="text-gray-500 text-sm">4.6</span>
+            </div>
+          </div>
+        </div>
+        
+        
+         <!-- 龙抄手 -->
+        <div class="card">
+          <div class="img-container">
+            <img src="images/food/4.jpg" alt="龙抄手" class="w-full h-full object-cover img-zoomable" onclick="openPreview('images/food/4.jpg', '龙抄手')">
+            <div class="img-overlay" data-location="四川·成都">四川·成都</div>
+          </div>
+          <div class="card-content">
+            <h3 class="text-lg font-bold mb-1">龙抄手</h3>
+            <p class="text-gray-600 text-sm mb-2">成都特色小吃，皮薄馅嫩</p>
+            <div class="flex justify-between items-center">
+              <span class="text-yellow-500">★★★★☆</span>
+              <span class="text-gray-500 text-sm">4.4</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 麻婆豆腐 -->
+        <div class="card">
+          <div class="img-container">
+            <img src="images/food/5.jpg" alt="麻婆豆腐" class="w-full h-full object-cover img-zoomable" onclick="openPreview('images/food/5.jpg', '麻婆豆腐')">
+            <div class="img-overlay" data-location="四川·成都">四川·成都</div>
+          </div>
+          <div class="card-content">
+            <h3 class="text-lg font-bold mb-1">麻婆豆腐</h3>
+            <p class="text-gray-600 text-sm mb-2">麻辣鲜香，豆腐嫩滑</p>
+            <div class="flex justify-between items-center">
+              <span class="text-yellow-500">★★★★★</span>
+              <span class="text-gray-500 text-sm">4.9</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 回锅肉 -->
+        <div class="card">
+          <div class="img-container">
+            <img src="images/food/6.jpg" alt="回锅肉" class="w-full h-full object-cover img-zoomable" onclick="openPreview('images/food/6.jpg', '回锅肉')">
+            <div class="img-overlay" data-location="四川·成都">四川·成都</div>
+          </div>
+          <div class="card-content">
+            <h3 class="text-lg font-bold mb-1">回锅肉</h3>
+            <p class="text-gray-600 text-sm mb-2">川菜经典，肥而不腻</p>
+            <div class="flex justify-between items-center">
+              <span class="text-yellow-500">★★★★☆</span>
+              <span class="text-gray-500 text-sm">4.7</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 钟水饺 -->
+        <div class="card">
+          <div class="img-container">
+            <img src="images/food/7.jpg" alt="钟水饺" class="w-full h-full object-cover img-zoomable" onclick="openPreview('images/food/7.jpg', '钟水饺')">
+            <div class="img-overlay" data-location="四川·成都">四川·成都</div>
+          </div>
+          <div class="card-content">
+            <h3 class="text-lg font-bold mb-1">钟水饺</h3>
+            <p class="text-gray-600 text-sm mb-2">甜辣口味，皮薄馅多</p>
+            <div class="flex justify-between items-center">
+              <span class="text-yellow-500">★★★★☆</span>
+              <span class="text-gray-500 text-sm">4.5</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 串串香 -->
+        <div class="card">
+          <div class="img-container">
+            <img src="images/food/8.jpg" alt="串串香" class="w-full h-full object-cover img-zoomable" onclick="openPreview('images/food/8.jpg', '串串香')">
+            <div class="img-overlay" data-location="四川·成都">四川·成都</div>
+          </div>
+          <div class="card-content">
+            <h3 class="text-lg font-bold mb-1">串串香</h3>
+            <p class="text-gray-600 text-sm mb-2">街头美食，麻辣过瘾</p>
+            <div class="flex justify-between items-center">
+              <span class="text-yellow-500">★★★★☆</span>
+              <span class="text-gray-500 text-sm">4.6</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="mt-8">
+        <h3 class="text-xl font-bold mb-4">热门美食街</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="card p-4">
+            <h4 class="font-bold mb-2">锦里美食街</h4>
+            <p class="text-gray-600 text-sm">成都最古老的美食街之一，汇集了各种四川特色小吃和传统美食。</p>
+            <div class="mt-3 flex items-center text-sm text-gray-500">
+              <i class="fa fa-map-marker mr-1"></i>
+              <span>武侯祠大街231号</span>
+            </div>
+          </div>
+          <div class="card p-4">
+            <h4 class="font-bold mb-2">宽窄巷子</h4>
+            <p class="text-gray-600 text-sm">不仅有古色古香的建筑，还有各种高端川菜餐厅和特色小吃。</p>
+            <div class="mt-3 flex items-center text-sm text-gray-500">
+              <i class="fa fa-map-marker mr-1"></i>
+              <span>青羊区长顺上街127号</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="bg-gray-800 text-white py-8 mt-12">
+    <div class="container mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div>
+          <h3 class="text-lg font-bold mb-4">关于我们</h3>
+          <ul class="space-y-2 text-gray-300">
+            <li><a href="#" class="hover:text-white">公司介绍</a></li>
+            <li><a href="#" class="hover:text-white">团队介绍</a></li>
+            <li><a href="#" class="hover:text-white">联系方式</a></li>
+            <li><a href="#" class="hover:text-white">招聘信息</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold mb-4">旅行服务</h3>
+          <ul class="space-y-2 text-gray-300">
+            <li><a href="#" class="hover:text-white">酒店预订</a></li>
+            <li><a href="#" class="hover:text-white">机票预订</a></li>
+            <li><a href="#" class="hover:text-white">景点门票</a></li>
+            <li><a href="#" class="hover:text-white">旅行保险</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold mb-4">帮助中心</h3>
+          <ul class="space-y-2 text-gray-300">
+            <li><a href="#" class="hover:text-white">常见问题</a></li>
+            <li><a href="#" class="hover:text-white">用户协议</a></li>
+            <li><a href="#" class="hover:text-white">隐私政策</a></li>
+            <li><a href="#" class="hover:text-white">意见反馈</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold mb-4">关注我们</h3>
+          <div class="flex space-x-4 mb-4">
+            <a href="#" class="text-gray-300 hover:text-white"><i class="fa fa-weibo text-xl"></i></a>
+            <a href="#" class="text-gray-300 hover:text-white"><i class="fa fa-wechat text-xl"></i></a>
+            <a href="#" class="text-gray-300 hover:text-white"><i class="fa fa-qq text-xl"></i></a>
+          </div>
+          <p class="text-gray-300 text-sm">订阅我们的新闻通讯</p>
+          <div class="mt-2 flex">
+            <input type="email" placeholder="输入邮箱" class="py-2 px-3 rounded-l text-gray-800 w-full">
+            <button class="bg-primary text-white py-2 px-4 rounded-r">订阅</button>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-gray-700 mt-8 pt-6 text-center text-gray-400 text-sm">
+        <p>© 2023 旅游目的地平台 版权所有</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // 获取预览相关元素
+    const previewModal = document.getElementById('imagePreview');
+    const previewImg = document.getElementById('previewImage');
+    
+    // 打开图片预览
+    function openPreview(imageUrl, altText) {
+      previewImg.src = imageUrl;
+      previewImg.alt = altText;
+      previewModal.classList.add('active');
+      // 禁止页面滚动
+      document.body.style.overflow = 'hidden';
+      // 更改页面标题
+      document.title = `${altText} - 美食预览`;
+    }
+    
+    // 关闭图片预览
+    function closePreview(event) {
+      // 如果点击的是关闭按钮或背景，才关闭预览
+      if (!event || event.target === previewModal || event.target.classList.contains('close-btn') || event.target.parentElement.classList.contains('close-btn')) {
+        previewModal.classList.remove('active');
+        // 恢复页面滚动
+        document.body.style.overflow = '';
+        // 恢复原始标题
+        document.title = '旅游目的地平台 - 特色美食';
+      }
+    }
+    
+    // 按ESC键关闭预览
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape' && previewModal.classList.contains('active')) {
+        closePreview();
+      }
+    });
+    
+    // 图片加载错误处理
+    previewImg.onerror = function() {
+      this.src = 'https://picsum.photos/1200/800';
+      this.alt = '图片加载失败';
+    };
+
+    // jQuery实现图片悬浮效果
+    $(document).ready(function() {
+      // 为每个图片容器绑定hover事件
+      $('.img-container').hover(
+        // 鼠标进入时的处理
+        function() {
+          $(this).find('.img-overlay').css('opacity', '1');
+        },
+        // 鼠标离开时的处理
+        function() {
+          $(this).find('.img-overlay').css('opacity', '0');
+        }
+      );
+
+      // 点击悬浮层也触发图片预览
+      $('.img-overlay').click(function() {
+        const imgContainer = $(this).parent();
+        const imgElement = imgContainer.find('img');
+        const imgUrl = imgElement.attr('onclick').match(/'(.*?)'/)[1];
+        const imgAlt = imgElement.attr('alt');
+        openPreview(imgUrl, imgAlt);
+      });
+    });
+  </script>
+</body>
+</html>    

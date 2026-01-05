@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>旅游目的地平台 - 目的地大全</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#F565A9',
+            secondary: '#7B2CBF',
+            neutral: '#F5F5F5',
+            dark: '#1F2937',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          animation: {
+            'float': 'float 6s ease-in-out infinite',
+            'slide-up': 'slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            'scale-in': 'scaleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-10px)' },
+            },
+            slideUp: {
+              '0%': { opacity: 0, transform: 'translateY(40px)' },
+              '100%': { opacity: 1, transform: 'translateY(0)' },
+            },
+            scaleIn: {
+              '0%': { opacity: 0, transform: 'scale(0.9)' },
+              '100%': { opacity: 1, transform: 'scale(1)' },
+            }
+          }
+        },
+      }
+    }
+  </script>
+  
+  <style type="text/tailwindcss">
+    @layer utilities {
+      /* 自定义滚动条 */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #d1d5db;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #9ca3af;
+      }
+
+      /* 交互类 */
+      .card-hover-effect {
+        @apply transition-all duration-300 ease-out hover:-translate-y-2 hover:shadow-2xl hover:shadow-primary/20;
+      }
+      
+      .btn-click-effect:active {
+        @apply transform scale-95 transition-transform duration-100;
+      }
+
+      /* 状态切换类 (用于JS控制) */
+      .opacity-toggle {
+        @apply transition-opacity duration-500 ease-in-out;
+      }
+      .content-hidden {
+        @apply absolute opacity-0 pointer-events-none translate-y-4;
+      }
+      .content-visible {
+        @apply relative opacity-100 pointer-events-auto translate-y-0 z-10;
+      }
+      
+      /* 滚动显现初始状态 */
+      .reveal-hidden {
+        @apply opacity-0 translate-y-12 transition-all duration-1000 ease-out;
+      }
+      .reveal-visible {
+        @apply opacity-100 translate-y-0;
+      }
+    }
+  </style>
+</head>
+<body class="bg-neutral font-sans antialiased text-gray-800">
+  
+  <button id="backToTop" class="fixed bottom-8 right-8 w-12 h-12 bg-white/80 backdrop-blur-md text-primary rounded-full shadow-lg border border-white/50 translate-y-20 opacity-0 transition-all duration-500 hover:bg-primary hover:text-white z-50 flex items-center justify-center group btn-click-effect">
+    <i class="fa fa-arrow-up group-hover:-translate-y-1 transition-transform"></i>
+  </button>
+
+  <header class="bg-gradient-to-r from-primary via-purple-500 to-secondary text-white relative overflow-hidden">
+    <div class="absolute top-[-50px] right-[-50px] w-64 h-64 bg-white/10 rounded-full blur-3xl animate-float"></div>
+    <div class="absolute bottom-[-30px] left-[-30px] w-48 h-48 bg-purple-900/20 rounded-full blur-2xl animate-float" style="animation-delay: 2s;"></div>
+
+    <div class="container mx-auto px-4 py-8 relative z-10">
+      <div class="flex flex-col items-center max-w-3xl mx-auto">
+        <h1 class="text-3xl font-bold mb-6 tracking-wide drop-shadow-md">探索你的下一个目的地</h1>
+        
+        <div class="relative w-full group">
+          <input type="text" id="searchInput" placeholder="搜索目的地 / 景点 / 攻略" 
+                 class="w-full py-4 px-6 pr-16 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white placeholder-white/70 focus:bg-white focus:text-gray-800 focus:outline-none focus:ring-4 focus:ring-primary/30 transition-all duration-300 shadow-lg">
+          <button class="absolute right-2 top-2 bottom-2 bg-white text-primary hover:bg-primary hover:text-white rounded-full px-6 transition-colors duration-300 font-bold btn-click-effect">
+            <i class="fa fa-search"></i>
+          </button>
+          
+          <div id="searchDropdown" class="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-xl overflow-hidden origin-top scale-y-0 opacity-0 transition-all duration-300 z-20">
+            <div class="p-4">
+              <p class="text-xs text-gray-400 font-bold mb-2 uppercase tracking-wider">热门推荐</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-3 py-1 bg-gray-100 hover:bg-primary/10 hover:text-primary rounded-full text-sm cursor-pointer transition-colors">🏔️ 川西自驾</span>
+                <span class="px-3 py-1 bg-gray-100 hover:bg-primary/10 hover:text-primary rounded-full text-sm cursor-pointer transition-colors">🍜 柳州螺蛳粉</span>
+                <span class="px-3 py-1 bg-gray-100 hover:bg-primary/10 hover:text-primary rounded-full text-sm cursor-pointer transition-colors">🌃 外滩夜景</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav id="navbar" class="sticky top-0 z-40 bg-white/80 backdrop-blur-lg border-b border-gray-100 transition-all duration-300">
+    <div class="container mx-auto px-4">
+      <div class="flex justify-center md:justify-between items-center h-16">
+        <div class="hidden md:block font-bold text-2xl text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">
+          TravelPro
+        </div>
+        <div class="flex space-x-1 md:space-x-8 overflow-x-auto no-scrollbar py-2">
+          <a href="index.html" class="px-4 py-2 rounded-full text-primary bg-primary/10 font-bold whitespace-nowrap">目的地大全</a>
+          <a href="strategy.html" class="px-4 py-2 rounded-full text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-all whitespace-nowrap">旅游攻略</a>
+          <a href="food.html" class="px-4 py-2 rounded-full text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-all whitespace-nowrap">特色美食</a>
+          <a href="gallery.html" class="px-4 py-2 rounded-full text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-all whitespace-nowrap">风景图库</a>
+          <a href="community.html" class="px-4 py-2 rounded-full text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-all whitespace-nowrap">旅行社区</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container mx-auto px-4 py-8 space-y-12">
+    
+    <div class="reveal-on-scroll">
+      <div class="relative w-full h-[400px] rounded-2xl overflow-hidden shadow-2xl group">
+        <div id="carouselTrack" class="flex w-full h-full transition-transform duration-700 ease-in-out will-change-transform">
+          <div class="min-w-full h-full relative">
+            <img src="images/index/guiling.jpg" class="w-full h-full object-cover" alt="桂林山水">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-8">
+              <div class="transform translate-y-4 opacity-0 transition-all duration-700 delay-300 slide-content">
+                <h2 class="text-4xl font-bold text-white mb-2">探索山河湖海</h2>
+                <p class="text-white/80 text-lg">寻找内心的宁静与自由</p>
+              </div>
+            </div>
+          </div>
+          <div class="min-w-full h-full relative">
+            <img src="images/index/meishi.jpg" class="w-full h-full object-cover" alt="亚洲美食市场">
+             <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-8">
+              <div class="transform translate-y-4 opacity-0 transition-all duration-700 delay-300 slide-content">
+                <h2 class="text-4xl font-bold text-white mb-2">品味人间烟火</h2>
+                <p class="text-white/80 text-lg">舌尖上的美食之旅</p>
+              </div>
+            </div>
+          </div>
+          <div class="min-w-full h-full relative">
+            <img src="images/index/sheying.jpg" class="w-full h-full object-cover" alt="旅行摄影">
+             <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-8">
+              <div class="transform translate-y-4 opacity-0 transition-all duration-700 delay-300 slide-content">
+                <h2 class="text-4xl font-bold text-white mb-2">记录美好瞬间</h2>
+                <p class="text-white/80 text-lg">定格旅行中的每一个感动</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <button onclick="prevSlide()" class="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/20 backdrop-blur hover:bg-white text-white hover:text-primary rounded-full flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 -translate-x-4 group-hover:translate-x-0 btn-click-effect">
+          <i class="fa fa-chevron-left"></i>
+        </button>
+        <button onclick="nextSlide()" class="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/20 backdrop-blur hover:bg-white text-white hover:text-primary rounded-full flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 translate-x-4 group-hover:translate-x-0 btn-click-effect">
+          <i class="fa fa-chevron-right"></i>
+        </button>
+        
+        <div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2" id="carouselIndicators">
+          </div>
+      </div>
+    </div>
+
+    <section id="destination" class="reveal-on-scroll">
+      <div class="flex items-center justify-between mb-8 border-b border-gray-200 pb-4">
+        <h2 class="text-3xl font-bold text-gray-800 relative">
+          目的地大全
+          <span class="absolute bottom-0 left-0 w-1/3 h-1 bg-primary rounded-full"></span>
+        </h2>
+        
+        <div class="relative z-20 w-48">
+          <button id="regionBtn" class="w-full flex items-center justify-between bg-white border border-gray-200 px-4 py-2 rounded-xl shadow-sm hover:shadow-md transition-all btn-click-effect">
+            <span id="currentRegionText" class="font-medium text-gray-700">广西</span>
+            <i class="fa fa-angle-down text-gray-400 transition-transform duration-300" id="regionArrow"></i>
+          </button>
+          <div id="regionList" class="absolute top-full right-0 mt-2 w-full bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden origin-top-right scale-95 opacity-0 pointer-events-none transition-all duration-200">
+            <div class="p-1 space-y-1">
+              <button class="w-full text-left px-4 py-2 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors region-option active" data-value="guangxi">广西</button>
+              <button class="w-full text-left px-4 py-2 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors region-option" data-value="neimenggu">内蒙古</button>
+              <button class="w-full text-left px-4 py-2 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors region-option" data-value="shanghai">上海</button>
+              <button class="w-full text-left px-4 py-2 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors region-option" data-value="zhejiang">浙江</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col lg:flex-row gap-8 min-h-[600px]">
+        
+        <div class="w-full lg:w-1/3 relative" id="cardContainer">
+          <div class="content-visible transition-all duration-500 absolute inset-0 w-full" data-region="guangxi">
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden h-full transform hover:scale-[1.02] transition-transform duration-500">
+              <div class="relative h-64 overflow-hidden">
+                <img src="images/index/guangxi.jpg" class="w-full h-full object-cover transform hover:scale-110 transition-transform duration-700" alt="广西漓江">
+                <div class="absolute top-4 left-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold shadow-sm">
+                  🔥 热门目的地
+                </div>
+              </div>
+              <div class="p-6">
+                <h3 class="text-2xl font-bold mb-2">广西壮族自治区</h3>
+                <div class="flex gap-2 mb-4">
+                  <span class="px-2 py-1 bg-gray-100 rounded text-xs text-gray-600">山水甲天下</span>
+                  <span class="px-2 py-1 bg-gray-100 rounded text-xs text-gray-600">少数民族风情</span>
+                </div>
+                <p class="text-gray-600 mb-6 leading-relaxed">桂林山水、北海银滩、龙脊梯田...这里有最美的山水画卷。</p>
+                <div class="grid grid-cols-3 gap-2 text-center text-sm">
+                  <div class="bg-neutral p-2 rounded-lg"><div class="font-bold text-primary">128</div>景点</div>
+                  <div class="bg-neutral p-2 rounded-lg"><div class="font-bold text-secondary">452</div>攻略</div>
+                  <div class="bg-neutral p-2 rounded-lg"><div class="font-bold text-yellow-500">9.2</div>评分</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="content-hidden transition-all duration-500 absolute inset-0 w-full" data-region="neimenggu">
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden h-full transform hover:scale-[1.02] transition-transform duration-500">
+              <div class="relative h-64 overflow-hidden">
+                <img src="images/index/neimeng.jpg" class="w-full h-full object-cover transform hover:scale-110 transition-transform duration-700" alt="内蒙古草原">
+              </div>
+              <div class="p-6">
+                <h3 class="text-2xl font-bold mb-2">内蒙古自治区</h3>
+                <p class="text-gray-600 mb-6 leading-relaxed">呼伦贝尔大草原、额济纳胡杨林...感受辽阔天地的壮美。</p>
+                 <div class="grid grid-cols-3 gap-2 text-center text-sm">
+                  <div class="bg-neutral p-2 rounded-lg"><div class="font-bold text-primary">89</div>景点</div>
+                  <div class="bg-neutral p-2 rounded-lg"><div class="font-bold text-secondary">231</div>攻略</div>
+                  <div class="bg-neutral p-2 rounded-lg"><div class="font-bold text-yellow-500">9.0</div>评分</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="content-hidden transition-all duration-500 absolute inset-0 w-full" data-region="shanghai">
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden h-full transform hover:scale-[1.02] transition-transform duration-500">
+               <div class="relative h-64 overflow-hidden">
+                <img src="images/index/shanghai.jpg" class="w-full h-full object-cover transform hover:scale-110 transition-transform duration-700" alt="上海外滩天际线">
+              </div>
+              <div class="p-6">
+                <h3 class="text-2xl font-bold mb-2">上海市</h3>
+                <p class="text-gray-600 mb-6 leading-relaxed">外滩万国建筑、陆家嘴摩天大楼...体验魔都的现代与传统。</p>
+                 <div class="grid grid-cols-3 gap-2 text-center text-sm">
+                  <div class="bg-neutral p-2 rounded-lg"><div class="font-bold text-primary">210</div>景点</div>
+                  <div class="bg-neutral p-2 rounded-lg"><div class="font-bold text-secondary">880</div>攻略</div>
+                  <div class="bg-neutral p-2 rounded-lg"><div class="font-bold text-yellow-500">9.5</div>评分</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+           <div class="content-hidden transition-all duration-500 absolute inset-0 w-full" data-region="zhejiang">
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden h-full transform hover:scale-[1.02] transition-transform duration-500">
+               <div class="relative h-64 overflow-hidden">
+                <img src="images/index/zhejiang.jpg" class="w-full h-full object-cover transform hover:scale-110 transition-transform duration-700" alt="浙江江南水乡">
+              </div>
+              <div class="p-6">
+                <h3 class="text-2xl font-bold mb-2">浙江省</h3>
+                <p class="text-gray-600 mb-6 leading-relaxed">杭州西湖、乌镇水乡...沉浸在江南的诗情画意中。</p>
+                 <div class="grid grid-cols-3 gap-2 text-center text-sm">
+                  <div class="bg-neutral p-2 rounded-lg"><div class="font-bold text-primary">156</div>景点</div>
+                  <div class="bg-neutral p-2 rounded-lg"><div class="font-bold text-secondary">562</div>攻略</div>
+                  <div class="bg-neutral p-2 rounded-lg"><div class="font-bold text-yellow-500">9.3</div>评分</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="w-full lg:w-2/3 relative min-h-[600px]" id="listContainer">
+          
+          <div class="content-visible transition-all duration-500 ease-out delay-100 absolute inset-0" data-region="guangxi">
+            <div class="space-y-6">
+              <div class="bg-white rounded-xl p-4 shadow-sm hover:shadow-md transition-all flex gap-4 card-hover-effect cursor-pointer group">
+                <div class="w-32 h-24 rounded-lg overflow-hidden shrink-0">
+                  <img src="images/index/zufa.jpg" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt="阳朔竹筏">
+                </div>
+                <div class="flex-1">
+                  <h4 class="font-bold text-lg mb-1 group-hover:text-primary transition-colors">桂林阳朔山水之旅</h4>
+                  <p class="text-gray-500 text-sm mb-2 line-clamp-2">20元人民币背景打卡，遇龙河竹筏漂流，西街夜生活体验。</p>
+                  <div class="flex items-center text-xs text-gray-400 gap-4">
+                    <span><i class="fa fa-heart text-pink-500"></i> 1.2k</span>
+                    <span><i class="fa fa-comment"></i> 328</span>
+                    <span class="ml-auto bg-green-100 text-green-600 px-2 py-0.5 rounded">攻略</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-xl p-4 shadow-sm hover:shadow-md transition-all flex gap-4 card-hover-effect cursor-pointer group">
+                <div class="w-32 h-24 rounded-lg overflow-hidden shrink-0">
+                  <img src="images/index/food.jpg" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt="特色美食">
+                </div>
+                <div class="flex-1">
+                  <h4 class="font-bold text-lg mb-1 group-hover:text-primary transition-colors">柳州螺蛳粉寻味地图</h4>
+                  <p class="text-gray-500 text-sm mb-2 line-clamp-2">本地人推荐的Top 5螺蛳粉店，辣爽过瘾，挑战味蕾极限！</p>
+                  <div class="flex items-center text-xs text-gray-400 gap-4">
+                    <span><i class="fa fa-heart text-pink-500"></i> 856</span>
+                    <span><i class="fa fa-comment"></i> 142</span>
+                    <span class="ml-auto bg-orange-100 text-orange-600 px-2 py-0.5 rounded">美食</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="mt-6 bg-white rounded-xl p-6 shadow-sm">
+              <div class="flex justify-between items-center mb-4">
+                <h4 class="font-bold">精选评论</h4>
+                <button class="text-sm text-primary hover:text-purple-600 transition-colors btn-click-effect" onclick="toggleComments(this)">
+                  展开评论 <i class="fa fa-chevron-down ml-1 transition-transform"></i>
+                </button>
+              </div>
+              <div class="grid grid-rows-[0fr] transition-all duration-500 overflow-hidden comments-wrapper">
+                <div class="min-h-0 space-y-4 pt-2">
+                  <div class="flex gap-3">
+                    <img src="images/index/yangsuo.jpg" class="rounded-full w-10 h-10" alt="用户头像">
+                    <div class="bg-gray-50 p-3 rounded-tr-xl rounded-br-xl rounded-bl-xl flex-1">
+                      <div class="font-bold text-sm text-gray-800">Traveler_Joe</div>
+                      <p class="text-sm text-gray-600 mt-1">阳朔的风景真的绝了，特别是清晨的遇龙河。</p>
+                    </div>
+                  </div>
+                  <div class="flex gap-3">
+                    <img src="images/index/luosifen.jpg" class="rounded-full w-10 h-10" alt="用户头像">
+                    <div class="bg-gray-50 p-3 rounded-tr-xl rounded-br-xl rounded-bl-xl flex-1">
+                      <div class="font-bold text-sm text-gray-800">Foodie_Anna</div>
+                      <p class="text-sm text-gray-600 mt-1">为了螺蛳粉也值得专门去一趟柳州！</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="content-hidden transition-all duration-500 ease-out delay-100 absolute inset-0" data-region="neimenggu">
+             <div class="bg-gray-100 rounded-xl p-8 text-center text-gray-500">
+               <i class="fa fa-picture-o text-4xl mb-4"></i>
+               <p>内蒙古相关精彩内容正在加载中...</p>
+             </div>
+           </div>
+           
+           <div class="content-hidden transition-all duration-500 ease-out delay-100 absolute inset-0" data-region="shanghai">
+             <div class="bg-gray-100 rounded-xl p-8 text-center text-gray-500">
+               <i class="fa fa-building-o text-4xl mb-4"></i>
+               <p>上海相关精彩内容正在加载中...</p>
+             </div>
+           </div>
+           
+           <div class="content-hidden transition-all duration-500 ease-out delay-100 absolute inset-0" data-region="zhejiang">
+             <div class="bg-gray-100 rounded-xl p-8 text-center text-gray-500">
+               <i class="fa fa-tint text-4xl mb-4"></i>
+               <p>浙江相关精彩内容正在加载中...</p>
+             </div>
+           </div>
+           
+        </div>
+      </div>
+    </section>
+
+    <section class="reveal-on-scroll mt-12 mb-12">
+      <div class="bg-dark rounded-3xl p-8 md:p-12 relative overflow-hidden text-center md:text-left">
+        <div class="absolute top-0 right-0 w-64 h-64 bg-primary/20 rounded-full blur-3xl animate-pulse"></div>
+        <div class="absolute bottom-0 left-0 w-64 h-64 bg-secondary/20 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
+        
+        <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+          <div>
+            <h2 class="text-3xl font-bold text-white mb-2">订阅我们的周刊</h2>
+            <p class="text-gray-400">获取最新的旅游资讯、独家折扣和灵感。</p>
+          </div>
+          
+          <div class="relative w-full md:w-auto min-w-[300px]">
+            <form id="subscribeForm" class="flex transition-all duration-500">
+              <input type="email" required placeholder="您的邮箱地址" class="w-full py-3 px-6 rounded-l-full bg-white/10 backdrop-blur border border-white/20 text-white placeholder-gray-500 focus:outline-none focus:bg-white/20 transition-all">
+              <button type="submit" class="bg-gradient-to-r from-primary to-secondary text-white font-bold py-3 px-8 rounded-r-full hover:shadow-lg hover:shadow-primary/30 transition-all btn-click-effect whitespace-nowrap">
+                订阅
+              </button>
+            </form>
+            
+            <div id="successMessage" class="absolute inset-0 flex items-center justify-center text-green-400 font-bold opacity-0 pointer-events-none scale-90 transition-all duration-500">
+              <i class="fa fa-check-circle text-xl mr-2"></i> 订阅成功！感谢支持。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-gray-100 py-12">
+    <div class="container mx-auto px-4 text-center text-gray-500">
+      <p>&copy; 2023 旅游目的地平台. Designed with Modern CSS & JS.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      
+      // 1. 滚动显现动画 (Intersection Observer)
+      const observerOptions = {
+        threshold: 0.1,
+        rootMargin: "0px 0px -50px 0px"
+      };
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.remove('reveal-hidden');
+            entry.target.classList.add('reveal-visible');
+            observer.unobserve(entry.target); // 只触发一次
+          }
+        });
+      }, observerOptions);
+
+      document.querySelectorAll('.reveal-on-scroll').forEach(el => {
+        el.classList.add('reveal-hidden'); // 初始化添加隐藏类
+        observer.observe(el);
+      });
+
+      // 2. 搜索框聚焦特效
+      const searchInput = document.getElementById('searchInput');
+      const searchDropdown = document.getElementById('searchDropdown');
+      
+      searchInput.addEventListener('focus', () => {
+        searchDropdown.classList.remove('scale-y-0', 'opacity-0');
+        searchDropdown.classList.add('scale-y-100', 'opacity-100');
+      });
+      
+      // 点击外部关闭下拉框
+      document.addEventListener('click', (e) => {
+        if (!searchInput.contains(e.target) && !searchDropdown.contains(e.target)) {
+          searchDropdown.classList.add('scale-y-0', 'opacity-0');
+          searchDropdown.classList.remove('scale-y-100', 'opacity-100');
+        }
+      });
+
+      // 3. 轮播图逻辑 (Vanilla JS + CSS Transform)
+      const track = document.getElementById('carouselTrack');
+      const indicatorsContainer = document.getElementById('carouselIndicators');
+      const slides = track.children;
+      let currentSlide = 0;
+      let autoPlayInterval;
+
+      // 生成指示器
+      Array.from(slides).forEach((_, index) => {
+        const dot = document.createElement('button');
+        dot.className = `w-2 h-2 rounded-full transition-all duration-300 ${index === 0 ? 'w-8 bg-white' : 'bg-white/50 hover:bg-white'}`;
+        dot.onclick = () => goToSlide(index);
+        indicatorsContainer.appendChild(dot);
+      });
+
+      const updateSlide = () => {
+        track.style.transform = `translateX(-${currentSlide * 100}%)`;
+        
+        // 更新指示器
+        Array.from(indicatorsContainer.children).forEach((dot, index) => {
+          dot.className = `w-2 h-2 rounded-full transition-all duration-300 ${index === currentSlide ? 'w-8 bg-white' : 'bg-white/50 hover:bg-white'}`;
+        });
+        
+        // 更新文字动画 (重新触发 CSS 动画)
+        Array.from(slides).forEach((slide, index) => {
+          const content = slide.querySelector('.slide-content');
+          if (index === currentSlide) {
+            content.classList.remove('opacity-0', 'translate-y-4');
+            content.classList.add('opacity-100', 'translate-y-0');
+          } else {
+            content.classList.add('opacity-0', 'translate-y-4');
+            content.classList.remove('opacity-100', 'translate-y-0');
+          }
+        });
+      };
+
+      window.goToSlide = (index) => {
+        currentSlide = index;
+        if (currentSlide < 0) currentSlide = slides.length - 1;
+        if (currentSlide >= slides.length) currentSlide = 0;
+        updateSlide();
+        resetAutoPlay();
+      };
+
+      window.nextSlide = () => goToSlide(currentSlide + 1);
+      window.prevSlide = () => goToSlide(currentSlide - 1);
+
+      const resetAutoPlay = () => {
+        clearInterval(autoPlayInterval);
+        autoPlayInterval = setInterval(nextSlide, 5000);
+      };
+
+      // 初始化第一张幻灯片的文字
+      setTimeout(() => updateSlide(), 100);
+      resetAutoPlay();
+
+      // 4. 地区切换逻辑 (CSS Class Switching)
+      const regionBtn = document.getElementById('regionBtn');
+      const regionList = document.getElementById('regionList');
+      const regionArrow = document.getElementById('regionArrow');
+      const currentRegionText = document.getElementById('currentRegionText');
+      const regionOptions = document.querySelectorAll('.region-option');
+
+      // 打开/关闭下拉
+      regionBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = !regionList.classList.contains('opacity-0');
+        if (isOpen) {
+          closeRegionDropdown();
+        } else {
+          regionList.classList.remove('opacity-0', 'scale-95', 'pointer-events-none');
+          regionList.classList.add('opacity-100', 'scale-100', 'pointer-events-auto');
+          regionArrow.classList.add('rotate-180');
+        }
+      });
+
+      function closeRegionDropdown() {
+        regionList.classList.add('opacity-0', 'scale-95', 'pointer-events-none');
+        regionList.classList.remove('opacity-100', 'scale-100', 'pointer-events-auto');
+        regionArrow.classList.remove('rotate-180');
+      }
+
+      document.addEventListener('click', closeRegionDropdown);
+
+      // 切换内容
+      regionOptions.forEach(option => {
+        option.addEventListener('click', () => {
+          const value = option.getAttribute('data-value');
+          const label = option.innerText;
+          
+          // 更新 UI
+          currentRegionText.innerText = label;
+          document.querySelector('.region-option.active').classList.remove('active', 'bg-primary/5', 'text-primary');
+          option.classList.add('active', 'bg-primary/5', 'text-primary');
+          
+          // 切换内容动画
+          switchContent(value);
+        });
+      });
+
+      function switchContent(regionValue) {
+        // 1. 隐藏当前显示的
+        const activeCard = document.querySelector('#cardContainer .content-visible');
+        const activeList = document.querySelector('#listContainer .content-visible');
+        
+        [activeCard, activeList].forEach(el => {
+          if(el) {
+            el.classList.remove('content-visible');
+            el.classList.add('content-hidden');
+          }
+        });
+
+        // 2. 延迟显示新的 (等待过渡)
+        setTimeout(() => {
+          const newCard = document.querySelector(`#cardContainer [data-region="${regionValue}"]`);
+          const newList = document.querySelector(`#listContainer [data-region="${regionValue}"]`);
+          
+          [newCard, newList].forEach(el => {
+            if(el) {
+              el.classList.remove('content-hidden');
+              el.classList.add('content-visible');
+            }
+          });
+        }, 300); // 与 CSS duration 匹配
+      }
+
+      // 5. 评论展开/收起 (CSS Grid 动画技巧)
+      window.toggleComments = (btn) => {
+        const wrapper = btn.closest('.bg-white').querySelector('.comments-wrapper');
+        const icon = btn.querySelector('i');
+        const isExpanded = wrapper.classList.contains('grid-rows-[1fr]');
+        
+        if (isExpanded) {
+          wrapper.classList.remove('grid-rows-[1fr]');
+          wrapper.classList.add('grid-rows-[0fr]');
+          btn.innerHTML = `展开评论 <i class="fa fa-chevron-down ml-1 transition-transform"></i>`;
+        } else {
+          wrapper.classList.remove('grid-rows-[0fr]');
+          wrapper.classList.add('grid-rows-[1fr]');
+          btn.innerHTML = `收起评论 <i class="fa fa-chevron-up ml-1 transition-transform"></i>`;
+        }
+      };
+
+      // 6. 订阅成功动画
+      const subscribeForm = document.getElementById('subscribeForm');
+      const successMessage = document.getElementById('successMessage');
+
+      subscribeForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        // 表单淡出
+        subscribeForm.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+        
+        // 成功信息淡入
+        setTimeout(() => {
+          successMessage.classList.remove('opacity-0', 'scale-90', 'pointer-events-none');
+          successMessage.classList.add('opacity-100', 'scale-100');
+        }, 300);
+      });
+
+      // 7. 返回顶部 (Scroll Listener)
+      const backToTopBtn = document.getElementById('backToTop');
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 300) {
+          backToTopBtn.classList.remove('translate-y-20', 'opacity-0');
+          backToTopBtn.classList.add('translate-y-0', 'opacity-100');
+        } else {
+          backToTopBtn.classList.add('translate-y-20', 'opacity-0');
+          backToTopBtn.classList.remove('translate-y-0', 'opacity-100');
+        }
+      });
+
+      backToTopBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // 8. 新增交互：点击任意图片或评论跳转到攻略页
+      // 范围限定在 #destination 区域，符合截图上下文
+      const destinationSection = document.getElementById('destination');
+      
+      if (destinationSection) {
+        // 1. 处理图片点击
+        const images = destinationSection.querySelectorAll('img');
+        images.forEach(img => {
+          img.classList.add('cursor-pointer', 'transition-opacity', 'hover:opacity-80'); // 增加手势和轻微透明度反馈
+          img.addEventListener('click', (e) => {
+            e.stopPropagation(); // 阻止可能存在的父级点击事件
+            window.location.href = 'strategy.html';
+          });
+        });
+
+        // 2. 处理评论点击
+        // 评论位于 .comments-wrapper 内部的 .flex.gap-3 结构中
+        const comments = destinationSection.querySelectorAll('.comments-wrapper .flex.gap-3');
+        comments.forEach(comment => {
+          comment.classList.add('cursor-pointer', 'hover:bg-gray-50', 'rounded-lg', 'transition-colors'); // 增加手势和背景反馈
+          // 稍微调整样式以适应 hover 背景
+          comment.style.padding = '8px'; 
+          comment.style.margin = '-8px';
+          
+          comment.addEventListener('click', (e) => {
+            e.stopPropagation();
+            window.location.href = 'strategy.html';
+          });
+        });
+      }
+
+    });
+  </script>
+</body>
+</html>
